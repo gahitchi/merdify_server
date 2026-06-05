@@ -47,6 +47,16 @@ func Open(path string, logger *slog.Logger) (*sql.DB, error) {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
 
+	// Use exactly one connection. This is a single-user server, so there is no
+	// throughput reason for a pool, and it removes a whole class of SQLite
+	// problems: database/sql would otherwise open several connections on demand,
+	// each re-applying the WAL/pragma setup, which can intermittently collide on
+	// the database lock and surface as sporadic query failures. One connection
+	// serialises every read and write cleanly.
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+	db.SetConnMaxLifetime(0)
+
 	if err := db.Ping(); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("ping database: %w", err)
