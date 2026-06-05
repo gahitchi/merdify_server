@@ -1,0 +1,12 @@
+# SQLite database and its WAL/SHM sidecars
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+
+# Local music library (do not commit audio)
+/music/*
+!/music/.gitkeep
+
+# Compiled binary
+/server
+/musicserver
