@@ -100,8 +100,21 @@ GOOS=windows GOARCH=amd64 go build -o musicserver.exe ./cmd/server
 
 ### Running as a Windows service
 
-`musicserver.exe` is also a Windows service binary. From an **Administrator**
-console:
+`musicserver.exe` is also a Windows service binary. The easiest path is the
+one-shot installer in [`deploy/`](deploy/) — from an **Administrator**
+PowerShell:
+
+```powershell
+cd deploy
+.\install-windows.ps1 -MusicDir "D:\Music"
+```
+
+It copies the binary, sets the machine environment variables, opens the firewall
+to the WireGuard subnet, and installs + starts the service. See
+[`deploy/README.md`](deploy/README.md) for options and
+[`docs/wireguard-windows.md`](docs/wireguard-windows.md) for the tunnel setup.
+
+To manage the service by hand instead:
 
 ```bat
 musicserver.exe install     :: register the service (auto-start + restart-on-crash)
@@ -112,8 +125,7 @@ musicserver.exe uninstall   :: remove it
 
 A service does not inherit your shell's working directory or variables, so set
 **absolute** paths as *machine* environment variables before starting it:
-`MUSIC_DIR`, `MUSIC_DB_PATH`, and `MUSIC_HOST` (your WireGuard IP). See
-[`docs/wireguard-windows.md`](docs/wireguard-windows.md) for the full setup.
+`MUSIC_DIR`, `MUSIC_DB_PATH`, and `MUSIC_HOST` (your WireGuard IP).
 
 ## Environment variables
 
