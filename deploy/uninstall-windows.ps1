@@ -62,4 +62,4 @@ if ($RemoveData) {
     Remove-Item -LiteralPath $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "Done. Your music library was not touched." -ForegroundColor Green
+Write-Host "Done. Your music library and your WireGuard tunnel were not touched." -ForegroundColor Green

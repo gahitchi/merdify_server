@@ -4,6 +4,13 @@ This guide takes the built server from "it runs on my desk" to "I can play my
 music from my phone anywhere." It covers the WireGuard tunnel, the Windows
 firewall, and installing the server as a Windows service.
 
+> **Already have a working tunnel?** You don't need most of this. The installer
+> in [`../deploy/`](../deploy/) auto-detects your running WireGuard tunnel and
+> configures the server (bind address, firewall scope, service start-order) from
+> it — see [`../deploy/README.md`](../deploy/README.md). This guide is the
+> reference for building a tunnel from scratch and for understanding what the
+> installer does under the hood. The installer never creates or changes a tunnel.
+
 ## How the pieces fit together
 
 ```
@@ -116,11 +123,19 @@ this rule is defence in depth.)
 
 ## 6. Build and install the server
 
+**Easiest:** use the installer in [`../deploy/`](../deploy/). With the tunnel
+active, from an Administrator PowerShell run
+`.\install-windows.ps1 -MusicDir "D:\Music"`. It detects this tunnel, reads its
+IP and subnet, sets the environment variables for you, scopes the firewall, and
+installs the service ordered after the tunnel. The manual steps below are the
+equivalent done by hand.
+
 Build the binary (on the Windows box, or cross-compiled elsewhere — see the
 README), placing `musicserver.exe` somewhere permanent, e.g. `C:\MusicServer\`.
 
 Set machine-wide environment variables (absolute paths — a service has no notion
-of "current folder"). In an **Administrator** PowerShell:
+of "current folder"). Replace `10.0.0.1` with **your** tunnel's interface IP. In
+an **Administrator** PowerShell:
 
 ```powershell
 [Environment]::SetEnvironmentVariable("MUSIC_HOST",    "10.0.0.1",                       "Machine")
@@ -134,6 +149,13 @@ Then install and start the service (Administrator console):
 ```bat
 C:\MusicServer\musicserver.exe install
 C:\MusicServer\musicserver.exe start
+```
+
+Because the server binds to the tunnel IP, make the service start after the
+tunnel so the bind succeeds on boot (the installer does this automatically):
+
+```powershell
+sc.exe config MusicServer depend= WireGuardTunnel$home   :: use your tunnel name
 ```
 
 The service auto-starts on boot and is configured to restart automatically if it
